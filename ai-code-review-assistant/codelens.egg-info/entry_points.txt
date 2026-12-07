@@ -1,0 +1,2 @@
+[console_scripts]
+codelens = codelens.__main__:main

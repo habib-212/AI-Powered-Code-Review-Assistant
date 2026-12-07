@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeLens AI — Code Review & Quality Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot"></span>
+        <div>
+          <h1>CodeLens AI</h1>
+          <span class="sub">Context-Aware Code Review • Multi-VCS Webhooks • QLoRA Fine-Tuning</span>
+        </div>
+      </div>
+      <div class="hw-badges" id="hwBadges">
+        <span class="pill">GPU: <strong id="hwGpu">Detecting...</strong></span>
+        <span class="pill">Profile: <strong id="hwProfile">--</strong></span>
+        <span class="pill">LoRA Adapter: <strong id="hwAdapter">--</strong></span>
+        <button id="seedDemoBtn" class="btn-ghost" type="button">Load Sample PR History</button>
+      </div>
+    </header>
+
+    <!-- Engineering Team KPI Strip -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Avg Quality Score</span>
+        <strong class="kpi-val" id="kpiScore">--</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">PRs / Diffs Reviewed</span>
+        <strong class="kpi-val" id="kpiTotal">0</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Security Findings</span>
+        <strong class="kpi-val warn" id="kpiSec">0</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Architecture Issues</span>
+        <strong class="kpi-val accent" id="kpiArch">0</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Repos Tracked</span>
+        <strong class="kpi-val" id="kpiRepos">0</strong>
+      </div>
+    </section>
+
+    <main class="main-grid">
+      <!-- Left Column: Quality Trend + Live Review Runner -->
+      <section>
+        <div class="card">
+          <div class="card-head">
+            <h2>Code Quality Score Over Time</h2>
+            <span class="muted small">Latest 40 PR / Commit Reviews</span>
+          </div>
+          <div id="trendChart" class="chart-box">
+            <p class="muted">Run a review or click "Load Sample PR History" to view trend metrics.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Run Contextual AI Code Review</h2>
+            <button id="loadSampleDiffBtn" class="btn-ghost" type="button">Load Sample Vulnerable Diff</button>
+          </div>
+          <form id="reviewForm" class="review-form">
+            <div class="form-row">
+              <input id="repoNameInput" type="text" value="acme/payments-service" placeholder="Repository name" />
+              <input id="prTitleInput" type="text" value="Add checkout query & async webhook worker" placeholder="PR / Change title" />
+              <input id="repoPathInput" type="text" placeholder="Optional local repo path for cross-file AST context" />
+              <select id="providerSelect">
+                <option value="">Auto (LoRA → Cloud → AST)</option>
+                <option value="local_lora">Fine-Tuned Local LoRA</option>
+                <option value="gemini">Gemini</option>
+                <option value="anthropic">Claude</option>
+                <option value="openai">OpenAI</option>
+                <option value="ollama">Ollama</option>
+                <option value="static_graph">AST + Context Graph Only</option>
+              </select>
+            </div>
+            <textarea id="diffInput" rows="10" placeholder="Paste unified git diff here..."></textarea>
+            <div class="form-actions">
+              <button id="runReviewBtn" class="btn-primary" type="submit">Analyze Diff &amp; Cross-File Context</button>
+              <span id="reviewStatus" class="muted small"></span>
+            </div>
+          </form>
+        </div>
+
+        <div id="activeReportCard" class="card hidden">
+          <div class="card-head">
+            <h2 id="reportHeader">Review Result</h2>
+            <span id="reportBadge" class="pill"></span>
+          </div>
+          <p id="reportSummary"></p>
+          <div id="contextRefsWrap" class="refs-wrap"></div>
+          <div id="findingsWrap" class="findings-wrap"></div>
+        </div>
+      </section>
+
+      <!-- Right Column: Recent Reviews + Training Runs + Webhook Endpoints -->
+      <aside>
+        <div class="card">
+          <div class="card-head">
+            <h3>Recent PR Reviews</h3>
+          </div>
+          <div id="recentReviewsList" class="list-stack">
+            <p class="muted small">No reviews recorded yet.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>QLoRA Fine-Tuning Runs</h3>
+          </div>
+          <div id="trainingRunsList" class="list-stack">
+            <p class="muted small">Run <code>.\train.ps1</code> to fine-tune your local coder model.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>VCS Webhook Endpoints</h3>
+          </div>
+          <div class="endpoint-list">
+            <div><span class="tag">GitHub</span> <code>POST /api/webhooks/github</code></div>
+            <div><span class="tag">GitLab</span> <code>POST /api/webhooks/gitlab</code></div>
+            <div><span class="tag">Bitbucket</span> <code>POST /api/webhooks/bitbucket</code></div>
+            <div><span class="tag">Local Git</span> <code>POST /api/review/git</code></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
